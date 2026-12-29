@@ -1,0 +1,581 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+
+enum PaymentMode {
+  FULL
+  PARTIAL
+  SPLIT
+
+}
+ 
+enum PaymentSource {
+  WALLET
+  ONLINE
+
+}
+ 
+enum PaymentStatus {
+  INITIATED
+  PENDING
+  PROCESSING
+  SUCCESS
+  FAILED
+  CANCELLED
+  REFUNDED
+  PARTIALLY_COMPLETED
+
+}
+ 
+enum PaymentAllocationStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+
+}
+ 
+enum TransactionType {
+  DEBIT
+  CREDIT
+  REFUND
+
+}
+ 
+enum PaymentProvider {
+  WALLET
+  RAZORPAY
+
+}
+ 
+enum StudentFeeItemStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+  WAIVED
+
+}
+  
+
+enum CAMPUS_TYPE{
+  SCHOOL
+  COLLEGE
+}
+
+// =========================
+// LANGUAGE
+// =========================
+
+model Language{
+  id   Int    @id @default(autoincrement())
+  name        String 
+  code        String            @unique
+
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+
+  @@map("languages")
+}
+
+
+// =========================
+// ProgramType
+// =========================
+
+model ProgramType{
+   id   Int    @id @default(autoincrement())
+   name        String 
+   code        String            @unique
+   type        CAMPUS_TYPE            @default(COLLEGE)
+
+   is_active   Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("program_types")
+}
+
+// =========================
+// Country and State
+// =========================
+
+
+model State {
+  id   Int    @id @default(autoincrement())
+  name        String
+  code   String @unique
+  countryCode String
+  countryName String?
+
+  is_active   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cities City[]
+
+  @@unique([code, countryCode]) 
+  @@index([countryCode])            
+  @@index([code])    
+
+  @@map("states")          
+}
+
+// =========================
+// City
+// =========================
+
+model City {
+  id   Int    @id @default(autoincrement())
+  name     String
+  code String @unique
+
+
+  stateCode String @db.Char(36)
+  state   State  @relation(fields: [stateCode], references: [code], onDelete: Cascade)
+
+  is_active   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([stateCode])   
+  @@index([code])
+
+  @@map("cities")
+}
+
+
+// =========================
+// InstitutionType
+// =========================
+
+model InstitutionType{
+   id   Int    @id @default(autoincrement())
+   name        String 
+   code        String            @unique
+
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("institution_types")
+}
+
+
+
+
+// =========================
+// STREAM
+// =========================
+
+model Stream{
+    id   Int    @id @default(autoincrement())
+   code String @unique
+   name String
+   type String 
+   programName String
+
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([code])   
+  @@index([type])
+  @@index([programName])
+
+
+  @@map("streams")
+}
+
+// =========================
+// SEMESTER
+// =========================
+
+model Semester{
+  id   Int    @id @default(autoincrement())
+  code String @unique
+  name String
+  type String
+
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt 
+
+  @@index([type])
+
+  @@map("semesters")
+}
+
+// =========================
+// SECTION
+// =========================
+
+model Section{
+    id   Int    @id @default(autoincrement())
+   code String @unique
+   name String
+
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+   @@map("sections")
+
+//   @@index([code])
+}
+
+
+// =========================
+// BOARD
+// =========================
+model Board {
+  id   Int    @id @default(autoincrement())
+  code String @unique
+  name String
+  @@map("boards")
+
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([code])
+}
+
+// =========================
+// GENDER
+// =========================
+model Gender{
+   id   Int    @id @default(autoincrement())
+  code String @unique
+  name String
+  @@map("genders")
+
+ is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// =========================
+// GUARDIAN-RELATION
+// =========================
+
+model GuardianRelation{
+   id   Int    @id @default(autoincrement())
+  relationName String
+
+  @@map("guardian_relations")
+
+ is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+// =========================
+// GRACE-PERIOD
+// =========================
+model GracePeriod{
+   id   Int    @id @default(autoincrement())
+  code String @unique
+  name String
+  days Int
+  @@map("grace_periods")
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+
+// =========================
+// BANK-ACCOUNT-TYPE
+// =========================
+
+model BankAccountTypes{
+   id   Int    @id @default(autoincrement())
+  code String @unique
+  name String
+
+  @@map("bank_account_types")
+
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+
+// =========================
+// LATE-FEE-TYPE
+// =========================
+
+model LateFeeType{
+  id   Int    @id @default(autoincrement())
+  code String @unique
+  name String
+
+  @@map("late_fee_types")
+
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+
+// =========================
+// PAYMENT-METHOD
+// =========================
+
+model PaymentMethod{
+  id   Int    @id @default(autoincrement())
+  name String
+  code String @unique
+
+  @@map("payment_methods")
+
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+
+// =========================
+// TEX-TYPE
+// =========================
+
+model TexType{
+  id   Int    @id @default(autoincrement())
+  name String
+  code String @unique
+
+  @@map("tex_types")
+
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+
+// =========================
+// ROLE
+// =========================
+
+model Role{
+  id   Int    @id @default(autoincrement())
+  name String
+  code String @unique
+
+  @@map("roles")
+
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+
+// =========================
+// STATUS
+// =========================
+
+model Status{
+  id   Int    @id @default(autoincrement())
+  name String
+  code String @unique
+
+  @@map("status")
+
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+// =========================
+// BANK
+// =========================
+
+model Bank{
+  id   Int    @id @default(autoincrement())
+  name String
+  code String @unique
+
+  @@map("bank")
+
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+// =========================
+// FEE-CATEGORY
+// =========================
+
+model FeeCategory{
+  id   Int    @id @default(autoincrement())
+  name String
+  code String @unique
+
+  @@map("fee_category")
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+
+// =========================
+// BRANCH-TYPE
+// =========================
+
+model BranchType{
+  id   Int    @id @default(autoincrement())
+  name String
+  code String @unique
+
+  @@map("branch_type")
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+
+// =========================
+// ACCOUNT-TYPE
+// =========================
+
+model AccountType{
+  id   Int    @id @default(autoincrement())
+  name String
+  code String @unique
+
+  @@map("account_type")
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+
+// =========================
+// STUDENT-STATUS
+// =========================
+
+model StudentStatus{
+  id   Int    @id @default(autoincrement())
+  name String
+  code String @unique
+
+  @@map("student_status")
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+// =========================
+// INSTITUTION-STATUS
+// =========================
+model InstitutionStatus{
+  id   Int    @id @default(autoincrement())
+  name String
+  code String @unique
+
+  @@map("institution_status")
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+
+// =========================
+// ACADEMIC-NODE-TYPE
+// =========================
+
+model AcademicNodeType{
+  id   Int    @id @default(autoincrement())
+  name String
+  code String @unique
+
+  @@map("acedemic_node_type")
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+// =========================
+// Payment Plan
+// =========================
+
+model PaymentPlan{
+  id   Int    @id @default(autoincrement())
+  frequency String
+  code String @unique
+  duration  Int
+
+  @@map("payment_plan")
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+
+// =========================
+// StaffType
+// =========================
+
+model StaffType{
+  id   Int    @id @default(autoincrement())
+  name String
+  code String @unique
+
+  @@map("staff_type")
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+} 
+
+
+
+// =========================
+// StaffStatus
+// =========================
+
+model StaffStatus{
+  id   Int    @id @default(autoincrement())
+  name String
+  code String @unique
+
+  @@map("staff_status")
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Designation{
+  id   Int    @id @default(autoincrement())
+  name String
+  code String @unique
+
+  @@map("designations")
+
+  is_active   Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
